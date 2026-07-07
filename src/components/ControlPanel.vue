@@ -1,0 +1,52 @@
+<template>
+    <div class="p-[10px] border-4 border-double">
+        <div class="flex flex-col gap-2 w-100 items-center m-auto">
+                <div>
+                    <NButton>
+                        <template #icon>
+                            <NIcon><ArrowUpIcon /></NIcon>
+                        </template>
+                    </NButton>
+                </div>
+                <div class="flex gap-4">
+                    <NButton>
+                        <template #icon>
+                            <NIcon><ArrowLeftIcon /></NIcon>
+                        </template>
+                    </NButton>
+                    <NButton>
+                        <template #icon>
+                            <NIcon><ArrowRightIcon /></NIcon>
+                        </template>
+                    </NButton>
+                </div>
+                <div>
+                    <NButton>
+                        <template #icon>
+                            <NIcon><ArrowDownIcon /></NIcon>
+                        </template>
+                    </NButton>
+                </div>
+                
+        </div>
+          <n-space vertical>
+            <n-slider v-model:value="value" :step="1">
+                <template #thumb>
+                    <n-icon-wrapper :size="24" :border-radius="12">
+                    <n-icon :size="18" :component="Cat" />
+                    </n-icon-wrapper>
+                </template>
+            </n-slider>
+            <n-input-number v-model:value="value" size="small" />
+        </n-space>
+    </div>
+
+</template>
+<script setup lang="ts">
+import { NButton, NIcon, NSlider, NInputNumber, NSpace, NIconWrapper } from 'naive-ui'
+import { ref } from 'vue'
+import { Cat  } from '@vicons/fa'
+ 
+import { ArrowUp as ArrowUpIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon } from '@vicons/fa'
+const value = ref(1)
+</script>
