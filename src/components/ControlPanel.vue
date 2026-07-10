@@ -44,7 +44,6 @@
 </template>
 <script setup lang="ts">
 import { NButton, NIcon, NSlider, NInputNumber, NSpace, NIconWrapper } from 'naive-ui'
-import { ref } from 'vue'
 import { Cat  } from '@vicons/fa'
  
 import { ArrowUp as ArrowUpIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon } from '@vicons/fa'

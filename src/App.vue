@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // import { NButton } from 'naive-ui'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
 import ControlPanel from './components/ControlPanel.vue'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
