@@ -1,5 +1,6 @@
 <template>
     <div class="p-[10px] border-4 border-double">
+        <NButton type="primary" @click="$emit('restart')">重新开始</NButton>
         <div class="flex flex-col gap-2 w-100 items-center m-auto">
                 <div>
                     <NButton>
@@ -48,4 +49,7 @@ import { Cat  } from '@vicons/fa'
  
 import { ArrowUp as ArrowUpIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon } from '@vicons/fa'
 const value = ref(1)
+
+
+ 
 </script>

@@ -1,16 +1,28 @@
 <script setup lang="ts">
 // import { NButton } from 'naive-ui'
 import ControlPanel from './components/ControlPanel.vue'
+import { useMessage } from 'naive-ui'
+
+const message = useMessage()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const canvasPanelRef = ref<HTMLDivElement | null>(null)
+
+const playerPos = ref<CellPos>({ r: 0, c: 0 })
+const goalPos = ref<CellPos>({ r: 0, c: 0 })
+
+const hasWon = ref(false)
+
+const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 type CellPos = { r: number; c: number }
 type CellWalls = { t: boolean; r: boolean; b: boolean; l: boolean }
 type MazeCell = { walls: CellWalls; visited: boolean }
 type Maze = { rows: number; cols: number; grid: MazeCell[][] }
+type MazeLayout = { cellSize: number; offsetX: number; offsetY: number }
 
 const maze = ref<Maze | null>(null)
+const mazeLayout = ref<MazeLayout | null>(null)
 
 function createMaze(rows: number, cols: number): Maze {
   // 迷宫生成算法：Recursive Backtracker（深度优先回溯 / DFS）
@@ -30,6 +42,7 @@ function createMaze(rows: number, cols: number): Maze {
       visited: false
     }))
   )
+  goalPos.value = { r: rows - 1, c: cols - 1 }
 
   function inBounds(pos: CellPos) {
     return pos.r >= 0 && pos.r < rows && pos.c >= 0 && pos.c < cols
@@ -106,6 +119,28 @@ function createMaze(rows: number, cols: number): Maze {
   return { rows, cols, grid }
 }
 
+function fillCell(
+  pos: CellPos,
+  color: string,
+  layout: MazeLayout
+) {
+  const canvas = canvasRef.value
+  if(!canvas) return
+  const ctx = canvas.getContext('2d')!
+  if(!ctx) return
+
+  const x = layout.offsetX + pos.c * layout.cellSize
+  const y = layout.offsetY + pos.r * layout.cellSize
+  const inset = Math.max(2, Math.floor(layout.cellSize * 0.2))
+  ctx.fillStyle = color
+  ctx.fillRect(
+    x + inset,
+    y + inset,
+    layout.cellSize - inset * 2,
+    layout.cellSize - inset * 2
+  )
+}
+
 function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, mazeData: Maze) {
   ctx.clearRect(0, 0, cssW, cssH)
 
@@ -113,7 +148,7 @@ function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, maz
   ctx.fillRect(0, 0, cssW, cssH)
 
   // 用画布尺寸推导“每格像素尺寸”，并让迷宫在画布中居中
-  const margin = 12
+  const margin = 5
   const usableW = Math.max(1, cssW - margin * 2)
   const usableH = Math.max(1, cssH - margin * 2)
   const size = Math.max(1, Math.floor(Math.min(usableW / mazeData.cols, usableH / mazeData.rows)))
@@ -122,9 +157,10 @@ function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, maz
   const gridH = mazeData.rows * size
   const offsetX = Math.floor((cssW - gridW) / 2)
   const offsetY = Math.floor((cssH - gridH) / 2)
+  mazeLayout.value = { cellSize: size, offsetX, offsetY }
 
   ctx.strokeStyle = '#0f172a'
-  ctx.lineWidth = 2
+  ctx.lineWidth = 1
   ctx.lineCap = 'square'
 
   // 逐格绘制“墙线段”
@@ -155,17 +191,9 @@ function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, maz
   }
   ctx.stroke()
 
-  function fillCell(pos: CellPos, color: string) {
-    const x = offsetX + pos.c * size
-    const y = offsetY + pos.r * size
-    const inset = Math.max(2, Math.floor(size * 0.2))
-    ctx.fillStyle = color
-    ctx.fillRect(x + inset, y + inset, size - inset * 2, size - inset * 2)
-  }
-
   // 起点 / 终点（先用色块标记，后续你会在这里画玩家）
-  fillCell({ r: 0, c: 0 }, '#22c55e')
-  fillCell({ r: mazeData.rows - 1, c: mazeData.cols - 1 }, '#ef4444')
+  fillCell(playerPos.value, '#22c55e', mazeLayout.value!)
+  fillCell(goalPos.value, '#ef4444', mazeLayout.value!)
 }
 
 function drawCanvas(cssWidth?: number, cssHeight?: number) {
@@ -191,12 +219,62 @@ function drawCanvas(cssWidth?: number, cssHeight?: number) {
   drawMaze(ctx, cssW, cssH, mazeData)
 }
 
+function checkArrival(){
+  // 到达终点后，显示成功提示
+  const { r: pr, c: pc } = playerPos.value
+  const { r: gr, c: gc } = goalPos.value
+  return pr === gr && pc === gc
+}
+
+function movePlayer(direction: string){
+  if(!maze.value) return
+  if(checkArrival()) return
+
+  const {r, c} = playerPos.value
+  const currentGrid = maze.value.grid[r]![c]!
+  switch(direction){
+    case 'ArrowUp':
+      if(currentGrid.walls.t){ 
+        break
+      }
+      playerPos.value.r--
+      break
+    case 'ArrowDown':
+      if(currentGrid.walls.b){ 
+        break
+      }
+      playerPos.value.r++
+      break
+    case 'ArrowLeft':
+      if(currentGrid.walls.l){ 
+        break
+      }
+      playerPos.value.c--
+      break
+    case 'ArrowRight':
+      if(currentGrid.walls.r){ 
+        break
+      }
+      playerPos.value.c++
+      break
+  }
+  drawCanvas()
+  if(checkArrival()){
+    hasWon.value = true
+    fillCell(goalPos.value, '#FFFF00', mazeLayout.value!)
+    message.success('恭喜你，你到达了终点！')
+  }
+}
+
+
 let ro: ResizeObserver | null = null
 
 onMounted(() => {
-  maze.value = createMaze(21, 31)
+  // 1. 初始化迷宫
+  maze.value = createMaze(5, 5)
   drawCanvas()
 
+  // 2. 监听画布尺寸变化，方便迷宫响应窗口大小变化
   ro = new ResizeObserver((entries) => {
     const entry = entries[0]
     if (!entry) return
@@ -207,16 +285,29 @@ onMounted(() => {
   if (canvasPanelRef.value){ 
     ro.observe(canvasPanelRef.value)
   }
+
+    // 3. 监听键盘事件
+  document.addEventListener('keydown', (e) => {
+    if(ARROW_KEYS.includes(e.key)){
+      movePlayer(e.key)
+    }
+  })
 })
 
 onBeforeUnmount(() => {
   ro?.disconnect()
   ro = null
 })
+
+function restart(){
+  hasWon.value = false
+  playerPos.value = { r: 0, c: 0 }
+  drawCanvas()
+}
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+    <div class="flex min-h-screen flex-col">
     <div  class="w-full bg-red-100 h-[50px] px-[20px] flex items-center">
       This is the header
     </div>
@@ -224,7 +315,7 @@ onBeforeUnmount(() => {
       <div ref="canvasPanelRef"  class="border-4 border-double h-full"> 
         <canvas ref="canvasRef" id="canvas" class="block w-full h-full"></canvas>
       </div>
-      <ControlPanel />
+      <ControlPanel @restart="restart" />
     </div>
   </div>
 </template>
