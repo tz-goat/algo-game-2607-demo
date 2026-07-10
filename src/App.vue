@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// import { NButton } from 'naive-ui'
 import ControlPanel from './components/ControlPanel.vue'
 import { useMessage } from 'naive-ui'
 
@@ -271,7 +270,7 @@ let ro: ResizeObserver | null = null
 
 onMounted(() => {
   // 1. 初始化迷宫
-  maze.value = createMaze(5, 5)
+  maze.value = createMaze(10, 10)
   drawCanvas()
 
   // 2. 监听画布尺寸变化，方便迷宫响应窗口大小变化
@@ -315,7 +314,7 @@ function restart(){
       <div ref="canvasPanelRef"  class="border-4 border-double h-full"> 
         <canvas ref="canvasRef" id="canvas" class="block w-full h-full"></canvas>
       </div>
-      <ControlPanel @restart="restart" />
+      <ControlPanel @restart="restart" @move-player="movePlayer" />
     </div>
   </div>
 </template>
