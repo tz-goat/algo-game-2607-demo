@@ -10,11 +10,13 @@ const message = useMessage()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const canvasPanelRef = ref<HTMLDivElement | null>(null)
 
-const MAZE_ROW = 30
-const MAZE_COL = 30
+const MAZE_ROW = 6
+const MAZE_COL = 6
 
-const playerPos = ref<CellPos>({ r: 0, c: 0 })
-const goalPos = ref<CellPos>({ r: MAZE_ROW - 1, c: MAZE_COL - 1 })
+const INITIAL_POS = { r: 0, c: 0 } as CellPos
+const GOAL_POS = { r: MAZE_ROW - 1, c: MAZE_COL - 1 } as CellPos
+const playerPos = ref({r: INITIAL_POS.r, c: INITIAL_POS.c})
+// const goalPos = ref(GOAL_POS)
 
 const hasWon = ref(false)
 
@@ -47,9 +49,14 @@ function fillCell(
   )
 }
 
-function drawPath(path: CellPos[], layout: MazeLayout){
+
+
+function drawPath(maze: Maze, layout: MazeLayout){
+    // 绘制最短路径
+  const path = findPath(maze, INITIAL_POS, GOAL_POS)  
   const canvas = canvasRef.value
   if(!canvas) return
+
   const ctx = canvas.getContext('2d')!
   if(!ctx) return
 
@@ -117,11 +124,10 @@ function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, maz
 
   // 起点 / 终点（先用色块标记，后续你会在这里画玩家）
   fillCell(playerPos.value, '#22c55e', mazeLayout.value!)
-  fillCell(goalPos.value, '#ef4444', mazeLayout.value!)
-  // 绘制最短路径
-  const shortestPath = findPath(mazeData, playerPos.value, goalPos.value)
-  drawPath(shortestPath, mazeLayout.value)
+  fillCell(GOAL_POS, '#ef4444', mazeLayout.value!)
+
 }
+
 
 function drawCanvas(cssWidth?: number, cssHeight?: number) {
   const container = canvasPanelRef.value
@@ -144,12 +150,14 @@ function drawCanvas(cssWidth?: number, cssHeight?: number) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
   drawMaze(ctx, cssW, cssH, mazeData)
+    // 绘制最短路径
+  drawPath(mazeData, mazeLayout.value!)
 }
 
 function checkArrival(){
   // 到达终点后，显示成功提示
   const { r: pr, c: pc } = playerPos.value
-  const { r: gr, c: gc } = goalPos.value
+  const { r: gr, c: gc } = GOAL_POS
   return pr === gr && pc === gc
 }
 
@@ -188,7 +196,7 @@ function movePlayer(direction: string){
   drawCanvas()
   if(checkArrival()){
     hasWon.value = true
-    fillCell(goalPos.value, '#FFFF00', mazeLayout.value!)
+    fillCell(GOAL_POS, '#FFFF00', mazeLayout.value!)
     message.success('恭喜你，你到达了终点！')
   }
 }
@@ -199,10 +207,10 @@ let ro: ResizeObserver | null = null
 onMounted(() => {
   // 1. 初始化迷宫
   maze.value = createMaze(MAZE_ROW, MAZE_COL)
-  console.log({maze: maze.value})
   drawCanvas()
 
-  // 2. 监听画布尺寸变化，方便迷宫响应窗口大小变化
+
+  // 3. 监听画布尺寸变化，方便迷宫响应窗口大小变化
   ro = new ResizeObserver((entries) => {
     const entry = entries[0]
     if (!entry) return
@@ -214,7 +222,7 @@ onMounted(() => {
     ro.observe(canvasPanelRef.value)
   }
 
-    // 3. 监听键盘事件
+    // 4. 监听键盘事件
   document.addEventListener('keydown', (e) => {
     if(ARROW_KEYS.includes(e.key)){
       movePlayer(e.key)

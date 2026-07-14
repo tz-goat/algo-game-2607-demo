@@ -27,7 +27,7 @@ export function renderMaze(maze: Maze, options: RenderMazeOptions = {}) {
   const pathKeys = new Set((options.path ?? []).map(keyOf))
 
   const lines: string[] = []
-
+ 
   function cellChar(r: number, c: number) {
     // 一个格子内部显示的字符：优先显示 player，其次 start/end，再其次 path。
     const k = `${r}_${c}`

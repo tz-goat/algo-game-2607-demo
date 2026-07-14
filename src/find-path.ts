@@ -58,8 +58,10 @@ export function findPath(mazeData: Maze, start: CellPos, end: CellPos): CellPos[
     // 不然会出现邻居在 visted之前就把节点重复入队
     visitedSet.add(getPosKey(start))
     // 1. 找到 cell, 然后开始进入 while 循环
-    while(dq.length){
-        const curr = dq.shift()
+    let pointer = 0 
+    while(pointer < dq.length){
+        const curr = dq[pointer]
+        pointer++
         if(!curr) continue
         const currKey = getPosKey(curr)
 
@@ -123,8 +125,11 @@ export function findDistanceBfs(mazeData: Maze, start: CellPos, end: CellPos): n
     visited.add(startKey)
     dist.set(startKey, 0)
 
-    while(q.length){
-        const curr = q.shift()
+    let pointer = 0
+    while(pointer < q.length){
+        const curr = q[pointer]
+        pointer++
+
         if(!curr) continue
         const currKey = getPosKey(curr)
         const currDist = dist.get(currKey)
