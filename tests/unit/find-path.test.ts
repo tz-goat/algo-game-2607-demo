@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { findPath, findDistanceBfs } from './find-path'
-import { TEST_MAZE_DEAD_END_REACHABLE, TEST_MAZE_INVALID, TEST_MAZE_VALID } from './constants'
-import { renderMaze } from './draw-maze'
+import { findPath, findDistanceBfs } from '@/maze/find-path'
+import { TEST_MAZE_DEAD_END_REACHABLE, TEST_MAZE_INVALID, TEST_MAZE_VALID } from '@/maze/constants'
+import { renderMaze } from '@/maze/draw-maze'
 
 
 describe('findPath', () => {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import ControlPanel from './components/ControlPanel.vue'
 import { useMessage } from 'naive-ui'
-import type { CellPos, Maze, MazeLayout } from './types'
-import { createMaze } from './create-maze'
-import { findPath } from './find-path'
+import type { CellPos, Maze, MazeLayout } from '@/maze/types'
+import { createMaze } from '@/maze/create-maze'
+import { findPath } from '@/maze/find-path'
 
 const message = useMessage()
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { createMaze } from './create-maze'
-import type { CellPos, Maze } from './types'
+import { createMaze } from '@/maze/create-maze'
+import type { CellPos, Maze } from '@/maze/types'
 
 function keyOf(pos: CellPos): string {
   return `${pos.r},${pos.c}`
