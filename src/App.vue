@@ -3,14 +3,15 @@ import ControlPanel from './components/ControlPanel.vue'
 import { useMessage } from 'naive-ui'
 import type { CellPos, Maze, MazeLayout } from './types'
 import { createMaze } from './create-maze'
+import { findPath } from './find-path'
 
 const message = useMessage()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const canvasPanelRef = ref<HTMLDivElement | null>(null)
 
-const MAZE_ROW = 10
-const MAZE_COL = 10
+const MAZE_ROW = 30
+const MAZE_COL = 30
 
 const playerPos = ref<CellPos>({ r: 0, c: 0 })
 const goalPos = ref<CellPos>({ r: MAZE_ROW - 1, c: MAZE_COL - 1 })
@@ -22,7 +23,6 @@ const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 const maze = ref<Maze | null>(null)
 const mazeLayout = ref<MazeLayout | null>(null)
-
 
 
 function fillCell(
@@ -45,6 +45,24 @@ function fillCell(
     layout.cellSize - inset * 2,
     layout.cellSize - inset * 2
   )
+}
+
+function drawPath(path: CellPos[], layout: MazeLayout){
+  const canvas = canvasRef.value
+  if(!canvas) return
+  const ctx = canvas.getContext('2d')!
+  if(!ctx) return
+
+  ctx.globalAlpha = 0.25
+  for(const pos of path){
+    ctx.fillStyle = '#FFBF00'
+    const x = layout.offsetX + pos.c * layout.cellSize
+    const y = layout.offsetY + pos.r * layout.cellSize
+
+    ctx.fillRect(x, y, layout.cellSize, layout.cellSize)
+  }
+  ctx.globalAlpha = 1
+  
 }
 
 function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, mazeData: Maze) {
@@ -100,6 +118,9 @@ function drawMaze(ctx: CanvasRenderingContext2D, cssW: number, cssH: number, maz
   // 起点 / 终点（先用色块标记，后续你会在这里画玩家）
   fillCell(playerPos.value, '#22c55e', mazeLayout.value!)
   fillCell(goalPos.value, '#ef4444', mazeLayout.value!)
+  // 绘制最短路径
+  const shortestPath = findPath(mazeData, playerPos.value, goalPos.value)
+  drawPath(shortestPath, mazeLayout.value)
 }
 
 function drawCanvas(cssWidth?: number, cssHeight?: number) {
@@ -178,6 +199,7 @@ let ro: ResizeObserver | null = null
 onMounted(() => {
   // 1. 初始化迷宫
   maze.value = createMaze(MAZE_ROW, MAZE_COL)
+  console.log({maze: maze.value})
   drawCanvas()
 
   // 2. 监听画布尺寸变化，方便迷宫响应窗口大小变化
