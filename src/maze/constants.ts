@@ -1,4 +1,4 @@
-import type { CellPos, MazeCell, Maze } from './types'
+import type { Maze } from './types'
 // 手写构造迷宫测试数据，用于测试 findPath 函数
 export const TEST_MAZE_VALID: Maze = {
     rows: 3,
