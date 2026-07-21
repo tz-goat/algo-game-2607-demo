@@ -52,7 +52,7 @@ import { NButton, NIcon, NSlider, NInputNumber, NSpace, NIconWrapper } from 'nai
 import { Cat } from '@vicons/fa'
 import { ArrowUp as ArrowUpIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon } from '@vicons/fa'
 
-const emits = defineEmits(['restart', 'movePlayer'])
+defineEmits(['restart', 'movePlayer'])
 
 const value = ref(1)
 
